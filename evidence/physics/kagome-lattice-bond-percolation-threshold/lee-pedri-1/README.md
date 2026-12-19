@@ -1,0 +1,18 @@
+# Certified Enclosure for the Bond Percolation Threshold of the Kagome Lattice
+
+This certificate proves the rigorous two-sided enclosure
+
+$$\frac{13069}{25000} \le p_c^{\mathrm{bond}}(\mathcal{K}) \le \frac{32882}{62500},$$
+
+i.e., $0.522760 \le p_c^{\mathrm{bond}}(\mathcal{K}) \le 0.526112$, improving on both endpoints of Wierman (2017), $0.522551 < p_c^{\mathrm{bond}}(\mathcal{K}) < 0.526490$.
+
+## Comparison Theorems Used
+
+1. **Wierman's Substitution Method (Wierman 1990, 2015, 2017):** Partition the edges of the kagome lattice $\mathcal{K}$ into edge-disjoint congruent cells $G_{\mathcal{K}}$ with $k$ boundary vertices, and replace each cell by a reference cell $G_{\mathcal{M}}$ on the exact same $k$ boundary vertices to obtain a reference lattice $\mathcal{M}$. If the boundary-connection partition distribution $\mu_{\mathcal{K}}(p)$ is stochastically dominated by $\mu_{\mathcal{M}}$ ($\mu_{\mathcal{K}}(p) \preceq_{\mathrm{st}} \mu_{\mathcal{M}}$) and $\mathcal{M}$ is subcritical ($\theta_{\mathcal{M}} = 0$), then $p \le p_c^{\mathrm{bond}}(\mathcal{K})$. Conversely, if $\mu_{\mathcal{K}}(p) \succeq_{\mathrm{st}} \mu_{\mathcal{M}}$ and $\mathcal{M}$ is supercritical ($\theta_{\mathcal{M}} > 0$), then $p \ge p_c^{\mathrm{bond}}(\mathcal{K})$.
+2. **Exact Critical Surface of the Anisotropic Martini Lattice (Scullard & Ziff 2006; Bollobás & Riordan 2010; Grimmett & Manolescu 2014):** Replacing every down-triangle $D(i,j)$ of the kagome lattice by a 3-star $S(i,j)$ with edge probabilities $(s_0, s_1, s_2)$ while assigning probabilities $(r_0, r_1, r_2)$ to the three edges of each up-triangle $U(i,j)$ yields an anisotropic inhomogeneous Martini lattice $\mathcal{M}(r_0, r_1, r_2, s_0, s_1, s_2)$ tiled by 3-terminal planar cells on the triangular 3-uniform hypergraph. By the triangle-triangle criticality theorem, $\mathcal{M}$ is strictly subcritical whenever $P_{\mathcal{M}}(ABC) < P_{\mathcal{M}}(A|B|C)$ and strictly supercritical whenever $P_{\mathcal{M}}(ABC) > P_{\mathcal{M}}(A|B|C)$.
+3. **Strassen's Theorem (Coupling / Max-Flow Equivalence):** On the finite boundary-partition poset $\Pi_k$ ordered by coarsening ($\pi \ge \sigma$ iff every block of $\sigma$ is contained in a block of $\pi$), $\mu \succeq_{\mathrm{st}} \nu$ holds if and only if there exists a non-negative flow $f(\pi \to \sigma) \ge 0$ supported on pairs $\pi \ge \sigma$ satisfying exact flow conservation $\sum_\sigma f(\pi \to \sigma) - \sum_\tau f(\tau \to \pi) = \mu(\pi) - \nu(\pi)$ for every $\pi$.
+
+## Substitution Cell and Exact Verification
+
+- **Pyrene Cell ($k = 10$ boundary vertices, 48 edges):** The union of 4 fused hexagons ($8$ up-triangles and $8$ down-triangles) forms a complete residue system modulo the translation sublattice $\mathbb{Z}(8, 0) + \mathbb{Z}(3, 1)$ of determinant $8$, verified programmatically in `run.py`. Thus its translates partition all edges of $\mathcal{K}$ and $\mathcal{M}$ identically on the 10 boundary vertices, with 15,403 reachable planar partitions.
+- **Exact Arithmetic:** `run.py` uses **zero floating-point operations** and only the Python standard library. It verifies the tiling, checks the strict rational criticality inequalities $P_{\mathcal{M}}(ABC) - P_{\mathcal{M}}(A|B|C) < 0$ (lower bound) and $> 0$ (upper bound) in `Fraction` arithmetic, computes exact big-integer partition distributions (scaled by $10^{288}$) via frontier dynamic programming, solves the exact integer max-flow via Dinic's algorithm, and independently verifies non-negativity, poset coarsening (`is_coarser`), and exact node-by-node flow conservation for both bounds.
