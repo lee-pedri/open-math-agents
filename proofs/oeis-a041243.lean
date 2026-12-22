@@ -1,5 +1,6 @@
 import OMAStatements.S_oeis_a041243
 
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/db2ee8198b73369ddd1a53cc1747ab686525ed93/proofs/oeis-a041243.lean
 -- Source: https://github.com/lefttosolve2/open-math-agents/blob/ce9b04c0978e9495a1c9a96ac874e1ca5bec1d4a/proofs/oeis-a041243.lean
 open GenContFract OMA.S_oeis_a041243 Int
 
@@ -53,15 +54,18 @@ def p : ℕ → ℤ
   | 1 => pq 1
   | n + 2 => pq (n + 2) * p (n + 1) + p n
 
-theorem ap : ∀ n, a n = p n ∧ a (n + 1) = p (n + 1)
-  | 0 => by simp [a, p, first_den_eq (hs 0)]
-  | n + 1 => ⟨(ap n).2, (dens_recurrence (hs (n + 1)) (ap n).1 (ap n).2).trans (by simp [p])⟩
+theorem ap : ∀ n, a n = p n
+  | 0 => by simp [a, p]
+  | 1 => by simp [a, p, first_den_eq (hs 0)]
+  | n + 2 => (dens_recurrence (hs (n + 1)) (ap n) (ap (n + 1))).trans (by simp [p])
 
-theorem Z : ∀ n, p (n + 32) = 5177198 * p (n + 16) - p n ∧
-    p (n + 33) = 5177198 * p (n + 17) - p (n + 1)
-  | 0 => by set_option maxRecDepth 9999 in decide
-  | n + 1 => ⟨(Z n).2, by
-    linear_combination (norm := skip) p.eq_3 (n + 32) - 5177198 * p.eq_3 (n + 16) + p.eq_3 n + (Z n).1 + pq (n + 2) * (Z n).2
-    simp only [pq, sp]; ring⟩
+-- Periodicity makes all three shifted sequences obey the same two-step recurrence.
+theorem Z : ∀ n, p (n + 32) = 5177198 * p (n + 16) - p n
+  | 0 => by decide +kernel
+  | 1 => by decide +kernel
+  | n + 2 => by
+    rw [p.eq_3 (n + 32), p.eq_3 (n + 16), p.eq_3 n, Z (n + 1), Z n]
+    simp only [pq, sp]
+    ring
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a041243.main := fun n => by simp [ap, (Z n).1]
+theorem OMA.solution : type_of% @OMA.S_oeis_a041243.main := fun n => by simp [ap, Z n]
